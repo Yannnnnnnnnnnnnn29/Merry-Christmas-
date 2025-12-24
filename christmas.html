@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Merry Christmas</title>
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  background: black;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+}
+
+canvas {
+  display: block;
+}
+
+/* 文字 */
+.text {
+  position: absolute;
+  bottom: 60px;
+  width: 100%;
+  text-align: center;
+  font-size: 36px;
+  font-family: "Brush Script MT", cursive;
+  color: #fff;
+  text-shadow: 0 0 15px gold;
+}
+</style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+<div class="text">Merry Christmas</div>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener("resize", resize);
+
+const cx = canvas.width / 2;
+const baseY = canvas.height * 0.75;
+
+const particles = [];
+
+class Particle {
+  constructor(angle, height, radius, color) {
+    this.angle = angle;
+    this.height = height;
+    this.radius = radius;
+    this.color = color;
+    this.speed = 0.002 + Math.random() * 0.003;
+  }
+
+  update() {
+    this.angle += this.speed;
+  }
+
+  draw() {
+    const spiralRadius = this.radius * (1 - this.height);
+    const x = cx + Math.cos(this.angle) * spiralRadius;
+    const y = baseY - this.height * canvas.height * 0.6;
+
+    ctx.beginPath();
+    ctx.fillStyle = this.color;
+    ctx.shadowBlur = 15;
+    ctx.shadowColor = this.color;
+    ctx.arc(x, y, 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+// 创建螺旋粒子
+for (let i = 0; i < 1200; i++) {
+  const h = i / 1200;
+  const angle = h * 20 * Math.PI;
+  const radius = 220 * (1 - h);
+
+  const color = Math.random() > 0.5
+    ? "rgba(100,180,255,0.9)"
+    : "rgba(255,200,120,0.9)";
+
+  particles.push(new Particle(angle, h, radius, color));
+}
+
+// 星星
+function drawStar() {
+  ctx.save();
+  ctx.translate(cx, baseY - canvas.height * 0.6 - 30);
+  ctx.fillStyle = "gold";
+  ctx.shadowBlur = 30;
+  ctx.shadowColor = "gold";
+
+  ctx.beginPath();
+  for (let i = 0; i < 5; i++) {
+    ctx.lineTo(0, -25);
+    ctx.translate(0, -25);
+    ctx.rotate((Math.PI * 2) / 10);
+    ctx.lineTo(0, 25);
+    ctx.translate(0, 25);
+    ctx.rotate(-(Math.PI * 6) / 10);
+  }
+  ctx.lineTo(0, -25);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+// 底部光环
+function drawBaseGlow() {
+  ctx.beginPath();
+  ctx.ellipse(cx, baseY + 10, 180, 30, 0, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(255,200,120,0.25)";
+  ctx.shadowBlur = 40;
+  ctx.shadowColor = "gold";
+  ctx.fill();
+}
+
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  drawBaseGlow();
+
+  particles.forEach(p => {
+    p.update();
+    p.draw();
+  });
+
+  drawStar();
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+
+</body>
+</html>
